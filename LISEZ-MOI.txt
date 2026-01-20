@@ -1,0 +1,18 @@
+MISSION MICRO‑MATIÈRE – QUIZ SCIENCES 3e ANNÉE
+
+Fichiers dans l'archive :
+- index.html        (le jeu-questionnaire)
+- background.jpg    (image d'arrière-plan – remplaçable par votre image)
+- music.mp3         (fichier placeholder – remplacez par votre MP3)
+- LISEZ-MOI.txt     (ce guide)
+
+POUR UTILISER VOS FICHIERS :
+1) Remplacez background.jpg par VOTRE image (gardez le même nom).
+2) Remplacez music.mp3 par VOTRE musique MP3 (gardez le même nom).
+3) Ouvrez index.html dans Chrome/Edge/Firefox.
+4) La musique démarre seulement après un clic sur le bouton « Musique » (règles des navigateurs).
+
+COMPORTEMENT IMPORTANT :
+- Le bouton « Passer » apparaît uniquement après une bonne réponse et se trouve au-dessus des réponses.
+
+Bon jeu !

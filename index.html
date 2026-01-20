@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mission Micro‑Matière : Le Grand Défi des Sciences (3e année)</title>
+<style>
+  :root {
+    --card-bg: rgba(255,255,255,0.92);
+    --card-bg-2: rgba(255,255,255,0.86);
+    --text: #1b1b1b;
+    --good: #0a7a2f;
+    --bad: #b00020;
+    --accent: #1f6feb;
+    --shadow: 0 10px 30px rgba(0,0,0,0.18);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Verdana, system-ui, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    background: #0b1020 url('background.jpg') center/cover no-repeat fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.55));
+    pointer-events: none;
+  }
+  .app {
+    width: min(980px, 100%);
+    position: relative;
+    z-index: 1;
+  }
+  header {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .title {
+    background: rgba(0,0,0,0.40);
+    color: white;
+    padding: 10px 14px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(6px);
+  }
+  .title h1 {
+    margin: 0;
+    font-size: clamp(18px, 2.8vw, 28px);
+    line-height: 1.15;
+  }
+  .title p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    opacity: 0.95;
+  }
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 10px 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    background: rgba(255,255,255,0.92);
+    color: var(--text);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn.small { padding: 8px 10px; font-weight: 700; }
+  .btn.danger { background: rgba(176,0,32,0.92); color: white; }
+  .btn.good { background: rgba(10,122,47,0.92); color: white; }
+
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-top {
+    padding: 16px 18px 12px;
+    background: linear-gradient(180deg, var(--card-bg), var(--card-bg-2));
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,0.06);
+    font-weight: 800;
+  }
+  .progress {
+    width: 100%;
+    height: 10px;
+    background: rgba(0,0,0,0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress > div {
+    height: 100%;
+    width: 0%;
+    background: rgba(31,111,235,0.95);
+    transition: width 250ms ease;
+  }
+  .question {
+    margin: 12px 0 0;
+    font-size: clamp(18px, 2.4vw, 24px);
+    font-weight: 900;
+  }
+  .content {
+    padding: 14px 18px 18px;
+  }
+  .pass-wrap {
+    display: none;
+    margin-bottom: 12px;
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .answer {
+    text-align: left;
+    border: 0;
+    border-radius: 16px;
+    padding: 12px 12px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .answer:hover { filter: brightness(0.98); }
+  .answer:active { transform: translateY(1px); }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 12px;
+    border-radius: 14px;
+    background: rgba(0,0,0,0.05);
+    font-weight: 800;
+  }
+  .feedback.good { color: var(--good); }
+  .feedback.bad { color: var(--bad); }
+
+  .info {
+    margin-top: 10px;
+    padding: 12px 12px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.85);
+    border: 1px solid rgba(0,0,0,0.10);
+    line-height: 1.45;
+  }
+  .footer {
+    margin-top: 12px;
+    text-align: center;
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .answers { grid-template-columns: 1fr; }
+    header { flex-direction: column; align-items: stretch; }
+    .toolbar { justify-content: space-between; }
+  }
+</style>
+</head>
+<body>
+<div class="overlay"></div>
+
+<div class="app">
+  <header>
+    <div class="title">
+      <h1>Mission Micro‑Matière : Le Grand Défi des Sciences (3e année)</h1>
+      <p>37 questions • une bonne réponse • rétroactions + explications après une bonne réponse</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn small" id="musicBtn" aria-label="Musique">🔊 Musique : OFF</button>
+      <button class="btn small" id="fsEnter" aria-label="Plein écran">⛶ Plein écran</button>
+      <button class="btn small" id="fsExit" aria-label="Quitter plein écran" style="display:none;">⤫ Quitter</button>
+      <button class="btn small danger" id="restartBtn" aria-label="Recommencer">↻ Recommencer</button>
+    </div>
+  </header>
+
+  <main class="card" role="main" aria-live="polite">
+    <div class="card-top">
+      <div class="meta">
+        <div class="pill" id="counter">Question 1 / 37</div>
+        <div class="pill" id="score">Points : 0</div>
+      </div>
+      <div class="progress" aria-label="Progression"><div id="bar"></div></div>
+      <div class="question" id="questionText"></div>
+    </div>
+
+    <div class="content">
+      <div class="pass-wrap" id="passWrap">
+        <button class="btn good" id="passBtn">Passer à la question suivante ➜</button>
+      </div>
+
+      <div class="answers" id="answers"></div>
+
+      <div class="feedback" id="feedback" style="display:none;"></div>
+      <div class="info" id="info" style="display:none;"></div>
+    </div>
+  </main>
+
+  <div class="footer">Astuce : lis la rétroaction, puis l’explication quand tu as la bonne réponse 🙂</div>
+</div>
+
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+const QUIZ = [{"id": 1, "question": "La matière a toujours :", "answers": ["une couleur", "une odeur", "une masse et un volume", "une texture"], "correctIndex": 2, "feedbacks": ["❌ Pas toujours : certaines matières n’ont pas de couleur (comme l’air).", "❌ Pas toujours : plusieurs matières n’ont pas d’odeur évidente.", "✅ Bonne réponse : « une masse et un volume ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas toujours : pour les gaz, on ne peut pas toucher une texture comme un objet solide."], "info": "Toute la matière, même l’air, a deux grandes caractéristiques : elle a une masse (elle peut être pesée) et un volume (elle prend de la place). Par exemple, une roche, de l’eau et l’air sont tous de la matière. On ne voit pas toujours l’air, mais il peut gonfler un ballon et pousser une voile. En sciences, on observe souvent la matière en regardant si elle occupe un espace et si elle peut être mesurée."}, {"id": 2, "question": "La masse correspond à :", "answers": ["l’espace occupé par la matière", "la quantité de matière", "la forme d’un objet", "la couleur d’un objet"], "correctIndex": 1, "feedbacks": ["❌ Ça décrit le volume (la place), pas la masse.", "✅ Bonne réponse : « la quantité de matière ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ La forme peut changer sans changer la masse.", "❌ La couleur est une propriété, mais ce n’est pas la masse."], "info": "La masse indique « combien de matière » il y a dans un objet. On la mesure avec une balance, souvent en grammes (g) ou kilogrammes (kg). Deux objets de même taille peuvent avoir des masses différentes : une boule de métal est souvent plus lourde qu’une boule de plastique. La masse ne dit pas la forme, ni la couleur : elle parle de quantité de matière."}, {"id": 3, "question": "Le volume correspond à :", "answers": ["la quantité de matière", "le poids d’un objet", "l’espace occupé par la matière", "la température"], "correctIndex": 2, "feedbacks": ["❌ Ça ressemble à la masse (quantité de matière), pas au volume.", "❌ Le poids/masse et le volume sont différents : volume = place occupée.", "✅ Bonne réponse : « l’espace occupé par la matière ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ La température se mesure en degrés, mais ici on parle de place occupée."], "info": "Le volume, c’est la place que prend la matière. Un gros coussin peut avoir un grand volume, même s’il est léger. Pour les liquides, on mesure le volume avec des unités comme le litre (L) et le millilitre (mL). On peut aussi comparer des volumes en regardant qui prend le plus d’espace dans un contenant."}, {"id": 4, "question": "Vrai ou faux : tout ce qui nous entoure est fait de matière.", "answers": ["Vrai", "Faux", "Ça dépend", "Je ne sais pas"], "correctIndex": 0, "feedbacks": ["✅ Bonne réponse : « Vrai ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ En fait, c’est vrai dans ce chapitre : pense à des exemples autour de toi.", "❌ Ici, ce n’est pas « ça dépend » : c’est une affirmation vraie/faux.", "ℹ️ Essaie de décider : on peut vérifier avec des exemples simples."], "info": "La matière, c’est tout ce qui occupe de la place et qui a une masse : une table, un crayon, de l’eau, une pomme… Même des choses invisibles comme l’air sont de la matière. En sciences, on distingue aussi l’énergie (comme la lumière et la chaleur), qui n’est pas de la matière, mais qui peut agir sur la matière (chauffer, faire bouger, éclairer)."}, {"id": 5, "question": "Vrai ou faux : l’air que l’on respire est de la matière.", "answers": ["Vrai", "Faux", "Ça dépend", "Je ne sais pas"], "correctIndex": 0, "feedbacks": ["✅ Bonne réponse : « Vrai ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ En fait, c’est vrai dans ce chapitre : pense à des exemples autour de toi.", "❌ Ici, ce n’est pas « ça dépend » : c’est une affirmation vraie/faux.", "ℹ️ Essaie de décider : on peut vérifier avec des exemples simples."], "info": "L’air est de la matière : il occupe un espace et il peut exercer une pression. Par exemple, un ballon se gonfle grâce à l’air, et le vent peut faire bouger des feuilles ou une éolienne. Même si on ne le voit pas, on peut le sentir et l’observer par ses effets."}, {"id": 6, "question": "La matière est composée d’éléments qui :", "answers": ["sont fabriqués par l’humain", "proviennent de la nature", "sont visibles à l’œil nu", "ne se mélangent jamais"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « proviennent de la nature ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La matière est faite de très petites parties qu’on ne peut pas voir à l’œil nu. Ces parties bougent et peuvent s’assembler de différentes façons. Selon la façon dont elles sont organisées, la matière peut être solide, liquide ou gazeuse. C’est une idée importante pour comprendre les mélanges et les transformations en cuisine."}, {"id": 7, "question": "Les minuscules particules qui composent la matière s’appellent :", "answers": ["des cellules", "des molécules", "des atomes", "des microorganismes"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « des atomes ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Les particules minuscules de la matière s’appellent des atomes. Un atome est comme un « petit bloc » qui peut s’assembler avec d’autres. Les atomes forment tout ce qui est matière autour de nous. On ne les voit pas, même avec un microscope d’école, mais les scientifiques les étudient avec des outils très puissants."}, {"id": 8, "question": "Les atomes sont :", "answers": ["plus gros qu’un cheveu", "très petits et invisibles à l’œil nu", "visibles sans outil", "liquides"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « très petits et invisibles à l’œil nu ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Un atome est une très petite particule qui compose la matière. Il existe plusieurs sortes d’atomes : oxygène, hydrogène, carbone, etc. On les représente souvent avec des symboles (comme O pour oxygène). Les atomes sont les « briques » de base des molécules."}, {"id": 9, "question": "Quand des atomes se combinent ensemble, ils forment :", "answers": ["des solides", "des liquides", "des molécules", "des gaz"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « des molécules ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Quand des atomes se collent ensemble, ils forment des molécules. Par exemple, deux atomes d’hydrogène et un atome d’oxygène forment une molécule d’eau. Les molécules peuvent être petites (comme l’eau) ou très grandes (comme certaines matières plastiques)."}, {"id": 10, "question": "Une molécule d’eau est formée de :", "answers": ["un atome d’hydrogène et deux d’oxygène", "deux atomes d’hydrogène et un d’oxygène", "trois atomes d’oxygène", "deux molécules différentes"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « deux atomes d’hydrogène et un d’oxygène ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La molécule d’eau est formée de 2 atomes d’hydrogène (H) et 1 atome d’oxygène (O), ce qui donne H₂O. L’eau est essentielle aux êtres vivants et on la retrouve aussi dans les aliments (fruits, légumes, soupe)."}, {"id": 11, "question": "Quel symbole représente l’atome d’hydrogène ?", "answers": ["O", "Au", "H", "Na"], "correctIndex": 2, "feedbacks": ["❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres.", "❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres.", "✅ Bonne réponse : « H ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres."], "info": "Le symbole H représente l’hydrogène. Les scientifiques utilisent des symboles pour écrire rapidement le nom des atomes. L’hydrogène est très léger et on le retrouve dans l’eau (H₂O)."}, {"id": 12, "question": "Quel symbole représente l’atome d’oxygène ?", "answers": ["O", "H", "Au", "Cl"], "correctIndex": 0, "feedbacks": ["✅ Bonne réponse : « O ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres.", "❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres.", "❌ Petit rappel : H = hydrogène et O = oxygène. Les symboles sont des lettres."], "info": "Le symbole O représente l’oxygène. On le retrouve dans l’eau (H₂O) et dans l’air. Les êtres vivants ont besoin d’oxygène pour respirer."}, {"id": 13, "question": "Les propriétés physiques des aliments incluent :", "answers": ["leur prix et leur origine", "leur texture, leur forme et leur couleur", "leur date d’expiration", "leur valeur nutritive"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « leur texture, leur forme et leur couleur ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Les propriétés physiques, ce sont ce qu’on peut observer sans transformer l’aliment : sa couleur, son odeur, sa texture, sa forme… Par exemple, une pomme peut être rouge, croquante et sucrée."}, {"id": 14, "question": "Quel sens permet d’observer la forme et la couleur d’un aliment ?", "answers": ["le goût", "l’odorat", "la vue", "le toucher"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « la vue ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La vue permet de voir la forme et la couleur : rond, long, rouge, vert, etc. C’est souvent le premier sens qu’on utilise pour observer un aliment."}, {"id": 15, "question": "Quel sens permet de reconnaître la texture d’un aliment ?", "answers": ["la vue", "le toucher", "l’ouïe", "l’odorat"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « le toucher ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Le toucher aide à reconnaître la texture : doux, rugueux, lisse, collant, dur ou mou. En cuisine, la texture donne des indices (par exemple, un fruit très mou est peut-être trop mûr)."}, {"id": 16, "question": "Quel sens permet de percevoir les odeurs ?", "answers": ["la vue", "l’odorat", "le goût", "le toucher"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « l’odorat ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "L’odorat sert à percevoir les odeurs. En cuisine, sentir aide aussi à la sécurité (par exemple, repérer une odeur « pas normale »)."}, {"id": 17, "question": "Quel sens permet de reconnaître les saveurs ?", "answers": ["la vue", "l’ouïe", "le goût", "l’odorat"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « le goût ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Le goût sert à reconnaître les saveurs : sucré, salé, acide, amer. L’odorat aide aussi beaucoup au goût."}, {"id": 18, "question": "Quand on mange des croustilles, quel sens permet d’entendre le croquant ?", "answers": ["la vue", "l’ouïe", "le toucher", "le goût"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « l’ouïe ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "L’ouïe permet d’entendre le bruit : croquant, craquant, bouillant… En cuisine, on peut entendre l’eau qui bout ou une toast qui craque."}, {"id": 19, "question": "Les papilles gustatives servent à :", "answers": ["sentir les odeurs", "reconnaître les goûts", "entendre les sons", "voir les aliments"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « reconnaître les goûts ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Une propriété physique, c’est quelque chose qu’on peut observer sans changer l’aliment : couleur, odeur, texture, forme. On n’a pas besoin de fabriquer une nouvelle matière."}, {"id": 20, "question": "Lequel de ces goûts est reconnu par la langue ?", "answers": ["rugueux", "sucré", "chaud", "brillant"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « sucré ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Les propriétés organoleptiques sont liées aux sens : odeur, goût, texture, couleur… Elles aident à décrire les aliments."}, {"id": 21, "question": "Le citron est un aliment surtout :", "answers": ["amer", "sucré", "acide", "salé"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « acide ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La masse se mesure avec une balance. Une balance de cuisine sert à peser la farine ou le sucre pour réussir une recette."}, {"id": 22, "question": "Le brocoli est souvent décrit comme :", "answers": ["sucré", "acide", "amer", "salé"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « amer ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Le volume d’un liquide se mesure avec un contenant gradué (éprouvette graduée, tasse à mesurer). Les graduations indiquent des unités (mL, L)."}, {"id": 23, "question": "La masse se mesure à l’aide :", "answers": ["d’un thermomètre", "d’un verre gradué", "d’une balance", "d’une règle"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « d’une balance ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La masse se mesure à l’aide d’une balance. Une règle mesure la longueur, un thermomètre la température, et une éprouvette graduée le volume."}, {"id": 24, "question": "La masse se mesure en :", "answers": ["litres", "millilitres", "grammes, milligrammes ou kilogrammes", "degrés"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « grammes, milligrammes ou kilogrammes ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La masse se mesure en grammes (g), milligrammes (mg) ou kilogrammes (kg). On choisit l’unité selon la quantité."}, {"id": 25, "question": "Le volume se mesure en :", "answers": ["grammes", "litres ou millilitres", "kilogrammes", "degrés"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « litres ou millilitres ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Le volume se mesure en litres (L) ou millilitres (mL). Une bouteille d’eau peut faire 500 mL, un carton de lait 1 L."}, {"id": 26, "question": "En cuisine, on mesure surtout le volume :", "answers": ["des objets solides", "des liquides", "des outils", "des masses"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « des liquides ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "En cuisine, on mesure souvent le volume des liquides (eau, lait, huile). Pour certains solides (farine), on peut aussi mesurer en volume, mais la masse peut être plus précise."}, {"id": 27, "question": "Un changement physique de la matière :", "answers": ["transforme les molécules", "change seulement l’apparence", "crée une nouvelle matière", "détruit la matière"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « change seulement l’apparence ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Un changement physique change l’apparence ou l’état sans fabriquer une nouvelle matière : couper, râper, fondre, geler. Les molécules restent les mêmes."}, {"id": 28, "question": "Couper ou râper un aliment est un changement :", "answers": ["chimique", "physique", "dangereux", "irréversible"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « physique ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Couper ou râper change la taille et la forme, mais pas la matière : une carotte râpée reste de la carotte. C’est un changement physique."}, {"id": 29, "question": "Un changement chimique de la matière :", "answers": ["ne modifie pas les molécules", "modifie la forme seulement", "transforme les molécules", "est toujours réversible"], "correctIndex": 2, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « transforme les molécules ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Un changement chimique fabrique une nouvelle matière : cuire, brûler, rouiller. Souvent, on voit une nouvelle odeur, une nouvelle couleur ou de la fumée."}, {"id": 30, "question": "Faire griller un aliment est un changement :", "answers": ["physique", "chimique", "temporaire", "sans effet"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « chimique ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Griller un aliment est un changement chimique : la chaleur transforme les substances et crée de nouvelles odeurs, couleurs et goûts. On ne peut pas revenir exactement en arrière."}, {"id": 31, "question": "La chaleur en cuisine permet aussi :", "answers": ["de refroidir les aliments", "de tuer des microorganismes", "d’augmenter le volume", "de changer la masse"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « de tuer des microorganismes ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "La chaleur peut tuer certains microorganismes et rendre les aliments plus sécuritaires. Elle peut faire bouillir l’eau, cuire la viande et aider à conserver certains aliments."}, {"id": 32, "question": "Un microorganisme est :", "answers": ["un gros animal", "un être vivant très petit invisible à l’œil nu", "une molécule", "un aliment"], "correctIndex": 1, "feedbacks": ["❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "✅ Bonne réponse : « un être vivant très petit invisible à l’œil nu ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe.", "❌ Pas tout à fait. Reviens aux mots-clés de la question et à la définition vue en classe."], "info": "Un microorganisme est un être vivant très petit (bactéries, levures, moisissures). Certains sont utiles (yogourt, pain), d’autres peuvent rendre malade si on ne respecte pas l’hygiène."}, {"id": 33, "question": "Un solide qui se dissout dans l’eau est dit :", "answers": ["miscible", "soluble", "insoluble", "liquide"], "correctIndex": 1, "feedbacks": ["❌ Soluble = se dissout et « disparaît » dans l’eau. Sinon, c’est non soluble.", "✅ Bonne réponse : « soluble ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Soluble = se dissout et « disparaît » dans l’eau. Sinon, c’est non soluble.", "❌ Soluble = se dissout et « disparaît » dans l’eau. Sinon, c’est non soluble."], "info": "Quand un solide se dissout dans l’eau, on dit qu’il est soluble. Sel et sucre sont souvent solubles. Le poivre, lui, ne se dissout pas."}, {"id": 34, "question": "Deux liquides qui se mélangent parfaitement sont dits :", "answers": ["solubles", "miscibles", "solides", "chimiques"], "correctIndex": 1, "feedbacks": ["❌ Miscibles = deux liquides qui se mélangent partout. Si ça fait des couches, ce n’est pas miscible.", "✅ Bonne réponse : « miscibles ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Miscibles = deux liquides qui se mélangent partout. Si ça fait des couches, ce n’est pas miscible.", "❌ Miscibles = deux liquides qui se mélangent partout. Si ça fait des couches, ce n’est pas miscible."], "info": "Deux liquides qui se mélangent parfaitement sont miscibles (ex. eau + vinaigre). L’huile et l’eau ne le sont pas : elles se séparent en couches."}, {"id": 35, "question": "Si on mélange du sucre à de l’eau, on obtient :", "answers": ["de l’eau claire", "de l’eau salée", "de l’eau sucrée", "un solide"], "correctIndex": 2, "feedbacks": ["❌ Si le sucre se dissout et qu’on ne le voit plus, c’est un mélange homogène (solution).", "❌ Si le sucre se dissout et qu’on ne le voit plus, c’est un mélange homogène (solution).", "✅ Bonne réponse : « de l’eau sucrée ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Si le sucre se dissout et qu’on ne le voit plus, c’est un mélange homogène (solution)."], "info": "Sucre + eau donne une solution (mélange homogène) : on ne voit plus le sucre, car il est dissous. Le mélange est uniforme partout."}, {"id": 36, "question": "Le poivre dans l’eau est :", "answers": ["soluble", "miscible", "non soluble", "liquide"], "correctIndex": 2, "feedbacks": ["❌ Le poivre reste visible : il ne se dissout pas, donc il est non soluble.", "❌ Le poivre reste visible : il ne se dissout pas, donc il est non soluble.", "✅ Bonne réponse : « non soluble ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ Le poivre reste visible : il ne se dissout pas, donc il est non soluble."], "info": "Le poivre est non soluble : il ne se dissout pas dans l’eau. On le voit encore flotter ou tomber au fond : mélange hétérogène."}, {"id": 37, "question": "Pourquoi l’huile flotte-t-elle sur l’eau ?", "answers": ["elle est miscible", "elle est plus lourde", "elle est plus légère que l’eau", "elle se dissout"], "correctIndex": 2, "feedbacks": ["❌ L’huile ne se dissout pas et elle est moins dense : c’est pour ça qu’elle flotte.", "❌ L’huile ne se dissout pas et elle est moins dense : c’est pour ça qu’elle flotte.", "✅ Bonne réponse : « elle est plus légère que l’eau ». Tu as choisi ce qui correspond le mieux à la notion de la question.", "❌ L’huile ne se dissout pas et elle est moins dense : c’est pour ça qu’elle flotte."], "info": "L’huile flotte car elle est moins dense (plus légère) que l’eau et elle n’est pas miscible avec l’eau. Dans une vinaigrette, l’huile remonte au-dessus."}];
+
+let index = 0;
+let score = 0;
+let locked = false;
+
+const qText = document.getElementById('questionText');
+const answersEl = document.getElementById('answers');
+const feedbackEl = document.getElementById('feedback');
+const infoEl = document.getElementById('info');
+const counterEl = document.getElementById('counter');
+const scoreEl = document.getElementById('score');
+const barEl = document.getElementById('bar');
+
+const passWrap = document.getElementById('passWrap');
+const passBtn = document.getElementById('passBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+const bgm = document.getElementById('bgm');
+const musicBtn = document.getElementById('musicBtn');
+
+const fsEnter = document.getElementById('fsEnter');
+const fsExit = document.getElementById('fsExit');
+
+function render() {
+  locked = false;
+  feedbackEl.style.display = "none";
+  infoEl.style.display = "none";
+  passWrap.style.display = "none";
+  feedbackEl.classList.remove("good","bad");
+
+  const q = QUIZ[index];
+  qText.textContent = q.question;
+
+  counterEl.textContent = "Question " + (index+1) + " / " + QUIZ.length;
+  scoreEl.textContent = "Points : " + score;
+  barEl.style.width = Math.round(((index)/QUIZ.length)*100) + "%";
+
+  answersEl.innerHTML = "";
+  q.answers.forEach((ans, i) => {
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.type = "button";
+    b.textContent = ans;
+    b.addEventListener("click", () => choose(i));
+    answersEl.appendChild(b);
+  });
+}
+
+function choose(choiceIdx) {
+  if (locked) return;
+  const q = QUIZ[index];
+
+  feedbackEl.style.display = "block";
+  feedbackEl.textContent = q.feedbacks[choiceIdx] || "Rétroaction indisponible.";
+
+  if (choiceIdx === q.correctIndex) {
+    feedbackEl.classList.add("good");
+    score += 1;
+    scoreEl.textContent = "Points : " + score;
+    locked = true;
+
+    infoEl.style.display = "block";
+    infoEl.textContent = q.info || "";
+
+    passWrap.style.display = "block";
+    passBtn.focus();
+  } else {
+    feedbackEl.classList.add("bad");
+  }
+}
+
+passBtn.addEventListener("click", () => {
+  if (!locked) return;
+  index += 1;
+  if (index >= QUIZ.length) {
+    endScreen();
+  } else {
+    render();
+  }
+});
+
+function endScreen() {
+  barEl.style.width = "100%";
+  answersEl.innerHTML = "";
+  passWrap.style.display = "none";
+  feedbackEl.style.display = "block";
+  infoEl.style.display = "block";
+  feedbackEl.classList.remove("bad");
+  feedbackEl.classList.add("good");
+  feedbackEl.textContent = "🎉 Bravo ! Tu as terminé le quiz. Ton score : " + score + " / " + QUIZ.length + ".";
+  infoEl.textContent = "Tu peux recommencer pour t’améliorer, ou relire les explications des questions qui étaient plus difficiles.";
+}
+
+restartBtn.addEventListener("click", () => {
+  index = 0;
+  score = 0;
+  render();
+});
+
+// Musique (les navigateurs demandent un clic)
+let musicOn = false;
+musicBtn.addEventListener("click", async () => {
+  try {
+    if (!musicOn) {
+      await bgm.play();
+      musicOn = true;
+      musicBtn.textContent = "🔈 Musique : ON";
+    } else {
+      bgm.pause();
+      musicOn = false;
+      musicBtn.textContent = "🔊 Musique : OFF";
+    }
+  } catch (e) {
+    alert("Ton navigateur bloque la lecture automatique. Clique encore une fois, ou vérifie le son de l’ordinateur.");
+  }
+});
+
+// Plein écran
+function isFullscreen() { return !!document.fullscreenElement; }
+fsEnter.addEventListener("click", async () => { try { await document.documentElement.requestFullscreen(); } catch(e) {} });
+fsExit.addEventListener("click", async () => { try { await document.exitFullscreen(); } catch(e) {} });
+document.addEventListener("fullscreenchange", () => {
+  if (isFullscreen()) {
+    fsEnter.style.display = "none";
+    fsExit.style.display = "inline-block";
+  } else {
+    fsEnter.style.display = "inline-block";
+    fsExit.style.display = "none";
+  }
+});
+
+render();
+</script>
+</body>
+</html>
